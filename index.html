@@ -50,11 +50,16 @@ header .sub{color:var(--muted);font-size:13px;margin-top:2px}
 .pos{color:var(--green)}.neg{color:var(--red)}
 .cards-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin:0 -4px;padding-left:4px;padding-right:4px}
 .cards-row::-webkit-scrollbar{display:none}
-.bank{min-width:210px;scroll-snap-align:start;border-radius:18px;padding:16px;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 30px #0006}
+.bank{min-width:230px;scroll-snap-align:start;border-radius:18px;padding:16px;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 30px #0006}
 .bank:after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:#ffffff18;right:-50px;top:-60px}
-.bank .bn{font-size:13px;opacity:.9}
-.bank .bb{font-size:22px;font-weight:800;margin-top:22px;letter-spacing:-.4px}
-.bank .bc{font-size:11px;opacity:.75;margin-top:4px}
+.bank{min-height:132px;display:flex;flex-direction:column}
+.bank .bl{font-size:13px;font-weight:800;letter-spacing:1.4px;opacity:.95}
+.bank .chip{width:34px;height:25px;border-radius:6px;margin-top:12px;background:linear-gradient(135deg,#f6dc8a,#c9a043 60%,#e9c96a);box-shadow:inset 0 0 0 1px #0002}
+.bank .bb{font-size:21px;font-weight:800;margin-top:10px;letter-spacing:-.4px;position:relative;z-index:1}
+.bank .bf{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;font-size:12px;opacity:.95;position:relative;z-index:1}
+.ps{font-weight:900;font-size:12px;padding:3px 8px;border-radius:6px;letter-spacing:.5px}
+.ps.humo{background:#101a3a;color:#e8c766;border:1px solid #e8c76655}
+.ps.visa{color:#fff;font-style:italic;font-size:16px;padding:0 2px;letter-spacing:0}
 .donut-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .donut{width:170px;height:170px;flex:0 0 auto;position:relative}
 .donut .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
@@ -170,6 +175,17 @@ const fmt = n => (n < 0 ? '−' : '') + Math.round(Math.abs(n)).toString().repla
 const money = (n, cur) => cur === 'USD' ? (n < 0 ? '−' : '') + '$' + Math.abs(n).toFixed(2) : fmt(n) + ' сум';
 const short = n => { const a = Math.abs(n); if (a >= 1e6) return (n/1e6).toFixed(a >= 1e7 ? 0 : 1).replace('.', ',') + ' млн'; if (a >= 1e3) return Math.round(n/1e3) + ' тыс'; return String(Math.round(n)); };
 const monthName = ym => { const m = +ym.split('-')[1]; return MONTHS[m-1]; };
+
+/* Цвета карт по банкам (Anor — по фото карты) */
+function bankOf(name, i){
+  const n = String(name || '');
+  if (/anor/i.test(n)) return { label: 'ANORBANK', bg: 'linear-gradient(135deg,#7d2a40 0%,#5e1a2c 55%,#47121f 100%)' };
+  if (/hamkor|хамкор/i.test(n)) return { label: 'HAMKORBANK', bg: 'linear-gradient(135deg,#1aa260 0%,#0e7a45 60%,#095c33 100%)' };
+  if (/tbc/i.test(n)) return { label: 'TBC BANK', bg: 'linear-gradient(135deg,#00aeef 0%,#0084c7 60%,#005f99 100%)' };
+  if (/нбу|nbu/i.test(n)) return { label: 'NBU', bg: 'linear-gradient(135deg,#1d4fa3 0%,#123a80 60%,#0b285c 100%)' };
+  if (/uzum/i.test(n)) return { label: 'UZUM BANK', bg: 'linear-gradient(135deg,#8a2cff 0%,#6a10e0 60%,#4c08a8 100%)' };
+  return { label: esc(n.split(' ')[0] || 'КАРТА').toUpperCase(), bg: CARD_BG[i % CARD_BG.length] };
+}
 
 function icon(cat, type){
   const c = (cat || '').toLowerCase();
@@ -296,7 +312,9 @@ function render(d){
   // Cards
   if (d.cards.length) {
     h += '<div class="card s12"><h2>Мои карты <small>остатки</small></h2><div class="cards-row">' +
-      d.cards.map((c, i) => '<div class="bank" style="background:' + CARD_BG[i % CARD_BG.length] + '"><div class="bn">' + esc(c.name) + '</div><div class="bb">' + (c.balance === null ? '—' : money(c.balance, c.currency)) + '</div><div class="bc">' + esc(c.currency) + '</div></div>').join('') +
+      d.cards.map((c, i) => { const b = bankOf(c.name, i); const l4 = (String(c.name).match(/(\d{4})(?!.*\d{4})/) || [])[1] || ''; const isVisa = /visa/i.test(c.name);
+        return '<div class="bank" style="background:' + b.bg + '"><div class="bl">' + b.label + '</div><div class="chip"></div><div class="bb">' + (c.balance === null ? '—' : money(c.balance, c.currency)) + '</div>' +
+          '<div class="bf"><span>•• ' + esc(l4) + '</span>' + (isVisa ? '<span class="ps visa">VISA</span>' : '<span class="ps humo">HUMO</span>') + '</div></div>'; }).join('') +
       '</div></div>';
   }
 
