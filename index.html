@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Расходы">
+<meta name="robots" content="noindex">
+<title>Мои расходы</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#0b1020;--bg2:#111833;--card:#151d3b;--card2:#1b2550;--line:#26315f;
+  --text:#eef1ff;--muted:#8b93b8;--dim:#5d6590;
+  --red:#ff5c7a;--green:#34d399;--blue:#60a5fa;--violet:#a78bfa;--amber:#fbbf24;--teal:#2dd4bf;
+  --r:20px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 10% -10%,#2a1f6e55,transparent 60%),radial-gradient(900px 500px at 110% 0%,#0e5d6b44,transparent 60%),var(--bg)}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:calc(var(--safe-t) + 14px) 16px calc(var(--safe-b) + 110px)}
+header{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 16px}
+header h1{font-size:28px;margin:0;letter-spacing:-.5px}
+header .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.iconbtn{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:20px;height:20px}
+.iconbtn.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+.card{background:linear-gradient(180deg,var(--card),#121a36);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
+.card h2{font-size:15px;margin:0 0 14px;color:#cfd5ff;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.card h2 small{color:var(--muted);font-weight:500;font-size:12px}
+.hero{background:linear-gradient(135deg,#4338ca 0%,#7c3aed 55%,#db2777 120%);border:none;padding:22px}
+.hero .lbl{opacity:.85;font-size:14px}
+.hero .big{font-size:40px;font-weight:800;letter-spacing:-1px;margin:6px 0 10px;line-height:1.05}
+.hero .big span{font-size:20px;font-weight:600;opacity:.85}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#ffffff26;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600}
+.hero .row{display:flex;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi .k{color:var(--muted);font-size:12px}
+.kpi .v{font-size:20px;font-weight:700;margin-top:6px;letter-spacing:-.3px}
+.kpi .v small{font-size:12px;color:var(--muted);font-weight:500}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.cards-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin:0 -4px;padding-left:4px;padding-right:4px}
+.cards-row::-webkit-scrollbar{display:none}
+.bank{min-width:210px;scroll-snap-align:start;border-radius:18px;padding:16px;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 30px #0006}
+.bank:after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:#ffffff18;right:-50px;top:-60px}
+.bank .bn{font-size:13px;opacity:.9}
+.bank .bb{font-size:22px;font-weight:800;margin-top:22px;letter-spacing:-.4px}
+.bank .bc{font-size:11px;opacity:.75;margin-top:4px}
+.donut-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut{width:170px;height:170px;flex:0 0 auto;position:relative}
+.donut .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.donut .c b{font-size:18px;display:block}.donut .c i{font-style:normal;color:var(--muted);font-size:11px}
+.legend{flex:1;min-width:190px;display:flex;flex-direction:column;gap:9px}
+.li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;font-size:14px}
+.dot{width:10px;height:10px;border-radius:4px}
+.li .s{font-weight:700;text-align:right}
+.li .d{grid-column:2/4;font-size:11px;color:var(--muted);margin-top:-6px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:8px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar .col{width:100%;max-width:46px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#818cf8,#4f46e5);min-height:4px;transition:height .6s}
+.bar.now .col{background:linear-gradient(180deg,#f472b6,#db2777)}
+.bar .m{font-size:11px;color:var(--muted)}
+.bar .t{font-size:10px;color:#c7cdf5;font-weight:600;white-space:nowrap}
+.prog{height:10px;border-radius:99px;background:#0e1430;overflow:hidden;border:1px solid var(--line)}
+.prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--teal));transition:width .8s}
+.lim{margin-bottom:14px}.lim:last-child{margin-bottom:0}
+.lim .h{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.lim .h span{color:var(--muted);font-size:12px}
+.ops{display:flex;flex-direction:column}
+.op{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff0d}
+.op:last-child{border-bottom:none}
+.ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:19px;background:var(--card2)}
+.op .t1{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op .t2{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op .a{font-weight:700;font-size:15px;text-align:right;white-space:nowrap}
+.op .a small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.day{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin:12px 0 2px}
+.list-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff0d;font-size:14px}
+.list-row:last-child{border-bottom:none}
+.list-row b{white-space:nowrap}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+.fab{position:fixed;right:20px;bottom:calc(var(--safe-b) + 22px);width:62px;height:62px;border-radius:22px;border:none;background:linear-gradient(135deg,#6366f1,#db2777);color:#fff;font-size:34px;line-height:1;box-shadow:0 14px 30px #db277755;cursor:pointer;z-index:20}
+.sheet-bg{position:fixed;inset:0;background:#0009;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:.25s;z-index:30}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--bg2);border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:10px 18px calc(var(--safe-b) + 18px);transform:translateY(105%);transition:.3s cubic-bezier(.2,.8,.2,1);z-index:31;max-width:560px;margin:0 auto}
+.sheet.open{transform:none}.sheet-bg.open{opacity:1;pointer-events:auto}
+.grab{width:42px;height:5px;border-radius:9px;background:#ffffff33;margin:0 auto 14px}
+.sheet h3{margin:0 0 14px;font-size:20px}
+.amount{width:100%;font-size:38px;font-weight:800;background:none;border:none;outline:none;text-align:center;padding:6px 0;letter-spacing:-1px}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:4px;gap:4px;margin:6px 0 14px}
+.seg button{flex:1;border:none;background:none;padding:9px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--card2);color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;max-height:150px;overflow:auto}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:#6366f1;border-color:#6366f1}
+.field{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:none;margin-bottom:14px}
+.field:focus{border-color:#6366f1}
+.btn{width:100%;border:none;border-radius:16px;padding:15px;font-weight:700;font-size:16px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;cursor:pointer}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--text);margin-top:10px}
+.btn:disabled{opacity:.5}
+.toast{position:fixed;left:50%;top:calc(var(--safe-t) + 14px);transform:translate(-50%,-140%);background:#111833ee;border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-size:14px;z-index:50;transition:.3s;backdrop-filter:blur(10px);max-width:90vw;opacity:0;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.setup{max-width:440px;margin:12vh auto 0;padding:0 18px}
+.setup .logo{width:84px;height:84px;border-radius:24px;margin:0 auto 18px;display:block;box-shadow:0 18px 40px #6366f155}
+.setup h1{text-align:center;margin:0 0 8px}
+.setup p{color:var(--muted);text-align:center;margin:0 0 22px;font-size:14px;line-height:1.5}
+.status{font-size:12px;color:var(--dim);text-align:center;margin-top:18px}
+.skel{background:linear-gradient(90deg,#1a2347,#232e5c,#1a2347);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:12px;height:16px}
+@keyframes sk{to{background-position:-200% 0}}
+.lock{position:fixed;inset:0;background:var(--bg);z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.lock.show{display:flex}
+.dots{display:flex;gap:14px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted)}.dots i.f{background:var(--text);border-color:var(--text)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.pad button{height:72px;border-radius:50%;border:none;background:var(--card);font-size:26px;cursor:pointer}
+.pad button.x{background:none;font-size:16px;color:var(--muted)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@media (min-width:900px){
+  .wrap{padding-top:28px}
+  header h1{font-size:34px}
+  .grid{grid-template-columns:repeat(12,1fr)}
+  .s12{grid-column:span 12}.s8{grid-column:span 8}.s7{grid-column:span 7}.s6{grid-column:span 6}.s5{grid-column:span 5}.s4{grid-column:span 4}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .hero .big{font-size:52px}
+  .fab{right:40px;bottom:40px}
+  .sheet{bottom:50%;transform:translateY(60%) scale(.96);opacity:0;pointer-events:none;border-radius:26px;border:1px solid var(--line)}
+  .sheet.open{transform:translateY(50%);opacity:1;pointer-events:auto}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<div class="lock" id="lock">
+  <div style="font-size:18px;font-weight:600">Введите PIN</div>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div>
+</div>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"></div>
+
+<script>
+(function(){
+'use strict';
+const LS = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const MONTHS = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const MONTHS_IN = ['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'];
+const MGEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MSHORT = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const PALETTE = ['#818cf8','#f472b6','#34d399','#fbbf24','#60a5fa','#a78bfa','#2dd4bf','#fb923c','#94a3b8','#f87171'];
+const CARD_BG = ['linear-gradient(135deg,#4f46e5,#7c3aed)','linear-gradient(135deg,#0ea5e9,#2563eb)','linear-gradient(135deg,#10b981,#0f766e)','linear-gradient(135deg,#f59e0b,#ea580c)','linear-gradient(135deg,#ec4899,#be185d)','linear-gradient(135deg,#64748b,#334155)'];
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (n < 0 ? '−' : '') + Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const money = (n, cur) => cur === 'USD' ? (n < 0 ? '−' : '') + '$' + Math.abs(n).toFixed(2) : fmt(n) + ' сум';
+const short = n => { const a = Math.abs(n); if (a >= 1e6) return (n/1e6).toFixed(a >= 1e7 ? 0 : 1).replace('.', ',') + ' млн'; if (a >= 1e3) return Math.round(n/1e3) + ' тыс'; return String(Math.round(n)); };
+const monthName = ym => { const m = +ym.split('-')[1]; return MONTHS[m-1]; };
+
+function icon(cat, type){
+  const c = (cat || '').toLowerCase();
+  if (type === 'Приход') return '💰';
+  if (type === 'Перевод') return '🔁';
+  if (type === 'Отказ') return '⛔';
+  if (/такси/.test(c)) return '🚕'; if (/транспорт/.test(c)) return '🚌';
+  if (/продукт/.test(c)) return '🛒'; if (/еда|кафе|ресторан/.test(c)) return '🍽️';
+  if (/связь|интернет/.test(c)) return '📶'; if (/подпис|app store/.test(c)) return '🔄';
+  if (/игр/.test(c)) return '🎮'; if (/аптек|здоров/.test(c)) return '💊';
+  if (/онлайн|uzum|market/.test(c)) return '📦'; if (/перевод/.test(c)) return '💸';
+  if (/наличн/.test(c)) return '💵'; if (/одежд/.test(c)) return '👕'; if (/дом/.test(c)) return '🏠';
+  if (/подар/.test(c)) return '🎁'; if (/платеж|paynet/.test(c)) return '🧾';
+  return '💳';
+}
+
+function toast(t, ms){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), ms || 2600); }
+
+/* ---------- API ---------- */
+function cfg(){ return LS.get('cfg', null); }
+async function api(params){
+  const c = cfg(); if (!c) throw new Error('no cfg');
+  const u = c.url + (c.url.indexOf('?') < 0 ? '?' : '&') + 'token=' + encodeURIComponent(c.token) + '&action=' + params.action + '&_=' + Date.now();
+  const r = await fetch(u, { redirect: 'follow' });
+  const t = await r.text();
+  let j; try { j = JSON.parse(t); } catch(e){ throw new Error(/wrong token/.test(t) ? 'Неверный ключ' : 'Сервер ответил не так: ' + t.slice(0, 60)); }
+  return j;
+}
+async function apiPost(body){
+  const c = cfg();
+  const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ token: c.token }, body)), redirect: 'follow' });
+  const t = await r.text();
+  try { return JSON.parse(t); } catch(e){ return { ok: false, error: t.slice(0, 80) }; }
+}
+
+/* ---------- Setup ---------- */
+function renderSetup(err){
+  const c = cfg() || {};
+  app.innerHTML = '<div class="setup">' +
+    '<img class="logo" src="icon-192.png" alt="">' +
+    '<h1>Мои расходы</h1>' +
+    '<p>Вставьте адрес вашего скрипта Google и ключ. Они сохранятся только на этом устройстве.</p>' +
+    '<input class="field" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(c.url || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+    '<input class="field" id="sTok" placeholder="Ключ (token)" value="' + esc(c.token || '') + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+    '<input class="field" id="sPin" placeholder="PIN для входа, 4 цифры (необязательно)" inputmode="numeric" maxlength="4" value="' + esc(LS.get('pin', '') || '') + '">' +
+    '<button class="btn" id="sGo">Подключить</button>' +
+    (cfg() ? '<button class="btn ghost" id="sBack">Назад</button>' : '') +
+    '<div class="status" id="sSt">' + (err ? esc(err) : '') + '</div></div>';
+  $('#sGo').onclick = async () => {
+    const url = $('#sUrl').value.trim(), token = $('#sTok').value.trim(), pin = $('#sPin').value.trim();
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { $('#sSt').textContent = 'Адрес должен начинаться с https://script.google.com/'; return; }
+    if (!token) { $('#sSt').textContent = 'Введите ключ'; return; }
+    if (pin && !/^\d{4}$/.test(pin)) { $('#sSt').textContent = 'PIN — ровно 4 цифры или пусто'; return; }
+    LS.set('cfg', { url: url, token: token });
+    if (pin) LS.set('pin', pin); else LS.del('pin');
+    $('#sGo').disabled = true; $('#sSt').textContent = 'Проверяю…';
+    try { const d = await api({ action: 'data' }); if (!d.ok) throw new Error(d.error || 'Ошибка'); LS.set('data', d); render(d); toast('Подключено ✓'); }
+    catch(e){ $('#sGo').disabled = false; $('#sSt').textContent = e.message || 'Не удалось подключиться'; }
+  };
+  const b = $('#sBack'); if (b) b.onclick = () => { const d = LS.get('data', null); d ? render(d) : load(); };
+}
+
+/* ---------- PIN ---------- */
+function askPin(done){
+  const pin = LS.get('pin', null); if (!pin) return done();
+  const lock = $('#lock'), dots = [...document.querySelectorAll('#dots i')], pad = $('#pad');
+  let v = '';
+  pad.innerHTML = [1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k => '<button' + (k === '' ? ' class="x" disabled' : k === '⌫' ? ' class="x"' : '') + ' data-k="' + k + '">' + k + '</button>').join('');
+  lock.classList.add('show');
+  const upd = () => dots.forEach((d, i) => d.classList.toggle('f', i < v.length));
+  upd();
+  pad.onclick = e => {
+    const k = e.target.dataset && e.target.dataset.k; if (k === undefined || k === '') return;
+    if (k === '⌫') v = v.slice(0, -1); else if (v.length < 4) v += k;
+    upd();
+    if (v.length === 4) {
+      if (v === pin) { lock.classList.remove('show'); done(); }
+      else { $('#dots').classList.add('shake'); setTimeout(() => { $('#dots').classList.remove('shake'); v = ''; upd(); }, 400); }
+    }
+  };
+}
+
+/* ---------- Charts ---------- */
+function donut(cats, total){
+  const R = 70, C = 2 * Math.PI * R; let off = 0;
+  const segs = cats.map((c, i) => {
+    const len = total ? c.sum / total * C : 0;
+    const s = '<circle r="' + R + '" cx="85" cy="85" fill="none" stroke="' + PALETTE[i % PALETTE.length] + '" stroke-width="22" stroke-dasharray="' + Math.max(len - 2, 0.01) + ' ' + C + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 85 85)" stroke-linecap="butt"/>';
+    off += len; return s;
+  }).join('');
+  return '<svg viewBox="0 0 170 170" width="170" height="170"><circle r="' + R + '" cx="85" cy="85" fill="none" stroke="#0e1430" stroke-width="22"/>' + segs + '</svg>';
+}
+
+/* ---------- Main render ---------- */
+function render(d){
+  const m = +d.month.split('-')[1];
+  const diff = d.prevSpent ? Math.round((d.spent - d.prevSpent) / d.prevSpent * 100) : null;
+  const totalCats = d.cats.reduce((a, c) => a + c.sum, 0);
+  const usdUzs = d.rate ? d.usdSpent * d.rate : 0;
+  const upd = new Date(d.updated);
+
+  let h = '<div class="wrap">';
+  h += '<header><div><h1>Мои расходы</h1><div class="sub">' + MONTHS[m-1][0].toUpperCase() + MONTHS[m-1].slice(1) + ' · обновлено ' + upd.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}) + '</div></div>' +
+       '<div style="display:flex;gap:8px"><button class="iconbtn" id="bRef" aria-label="Обновить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></button>' +
+       '<button class="iconbtn" id="bSet" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></header>';
+
+  h += '<div class="grid">';
+  // Hero
+  h += '<div class="card hero s7"><div class="lbl">Потрачено в ' + MONTHS_IN[m-1] + '</div>' +
+       '<div class="big">' + fmt(d.spent) + ' <span>сум</span></div><div class="row">' +
+       (diff !== null ? '<span class="pill">' + (diff > 0 ? '▲ на ' + diff + '% больше' : '▼ на ' + Math.abs(diff) + '% меньше') + ', чем в ' + MONTHS_IN[(m + 10) % 12] + '</span>' : '<span class="pill">Первый месяц учёта</span>') +
+       (d.usdSpent ? '<span class="pill">Visa: $' + d.usdSpent.toFixed(2) + '</span>' : '') +
+       '<span class="pill">' + d.count + ' покупок</span></div></div>';
+  // KPIs
+  h += '<div class="s5"><div class="kpis">' +
+       '<div class="kpi"><div class="k">Приход</div><div class="v pos">' + short(d.income) + ' <small>сум</small></div></div>' +
+       '<div class="kpi"><div class="k">Разница</div><div class="v ' + (d.income - d.spent >= 0 ? 'pos' : 'neg') + '">' + (d.income - d.spent > 0 ? '+' : '') + short(d.income - d.spent) + '</div></div>' +
+       '<div class="kpi"><div class="k">Прогноз на месяц</div><div class="v">' + (d.forecast === null ? '<small>с 7-го числа</small>' : short(d.forecast)) + '</div></div>' +
+       '<div class="kpi"><div class="k">В среднем в день</div><div class="v">' + short(d.perDay) + '</div></div>' +
+       '<div class="kpi"><div class="k">Всего с Visa</div><div class="v">' + short(d.spent + usdUzs) + '</div></div>' +
+       '<div class="kpi"><div class="k">Курс $</div><div class="v">' + (d.rate ? fmt(d.rate) : '—') + '</div></div>' +
+       '</div></div>';
+
+  // Cards
+  if (d.cards.length) {
+    h += '<div class="card s12"><h2>Мои карты <small>остатки</small></h2><div class="cards-row">' +
+      d.cards.map((c, i) => '<div class="bank" style="background:' + CARD_BG[i % CARD_BG.length] + '"><div class="bn">' + esc(c.name) + '</div><div class="bb">' + (c.balance === null ? '—' : money(c.balance, c.currency)) + '</div><div class="bc">' + esc(c.currency) + '</div></div>').join('') +
+      '</div></div>';
+  }
+
+  // Categories
+  h += '<div class="card s7"><h2>Куда ушли деньги <small>' + MONTHS[m-1] + '</small></h2>';
+  if (d.cats.length) {
+    h += '<div class="donut-wrap"><div class="donut">' + donut(d.cats, totalCats) + '<div class="c"><div><b>' + short(totalCats) + '</b><i>сум</i></div></div></div><div class="legend">' +
+      d.cats.slice(0, 8).map((c, i) => {
+        const delta = c.sum - c.prev;
+        return '<div class="li"><span class="dot" style="background:' + PALETTE[i % PALETTE.length] + '"></span><span>' + icon(c.name) + ' ' + esc(c.name) + '</span><span class="s">' + fmt(c.sum) + '</span>' +
+          '<span class="d">' + Math.round(c.sum / totalCats * 100) + '% · ' + (c.prev ? (delta > 0 ? '<span class="neg">▲ ' + fmt(delta) + '</span>' : '<span class="pos">▼ ' + fmt(-delta) + '</span>') + ' к прошлому' : 'новое') + '</span></div>';
+      }).join('') + '</div></div>';
+  } else h += '<div class="empty">Пока нет расходов в этом месяце</div>';
+  h += '</div>';
+
+  // History bars
+  const maxH = Math.max(1, ...d.history.map(x => x.spent));
+  h += '<div class="card s5"><h2>По месяцам <small>расход, сум</small></h2><div class="bars">' +
+    d.history.map((x, i) => '<div class="bar' + (i === d.history.length - 1 ? ' now' : '') + '"><div class="t">' + (x.spent ? short(x.spent) : '') + '</div><div class="col" style="height:' + Math.max(3, x.spent / maxH * 100) + '%"></div><div class="m">' + MSHORT[+x.month.split('-')[1] - 1] + '</div></div>').join('') +
+    '</div></div>';
+
+  // Limits + payments
+  if (d.limits.length || d.payments.length) {
+    h += '<div class="card s6"><h2>Лимиты и платежи</h2>';
+    d.limits.forEach(l => {
+      const p = Math.min(100, l.spent / l.limit * 100);
+      const col = p >= 100 ? 'var(--red)' : p >= 80 ? 'var(--amber)' : '';
+      h += '<div class="lim"><div class="h">' + icon(l.category) + ' ' + esc(l.category) + '<span>' + fmt(l.spent) + ' / ' + fmt(l.limit) + '</span></div><div class="prog"><i style="width:' + p + '%;' + (col ? 'background:' + col : '') + '"></i></div></div>';
+    });
+    d.payments.forEach(p => { h += '<div class="list-row"><span>🧾 ' + esc(p.name) + ' <span class="muted">' + esc(p.status || '') + '</span></span><b>' + money(p.amount, p.currency) + '</b></div>'; });
+    h += '</div>';
+  }
+
+  // Goal
+  const g = d.goal, gp = g.target ? Math.min(100, g.saved / g.target * 100) : 0;
+  h += '<div class="card s6"><h2>🏠 Цель: квартира <small>' + (g.target ? Math.round(gp) + '%' : '') + '</small></h2>' +
+    (g.target ? '<div class="prog" style="height:16px"><i style="width:' + gp + '%"></i></div><div class="list-row" style="margin-top:10px"><span class="muted">Накоплено</span><b>' + money(g.saved) + '</b></div><div class="list-row"><span class="muted">Цель</span><b>' + money(g.target) + '</b></div><div class="list-row"><span class="muted">Осталось</span><b>' + money(Math.max(0, g.target - g.saved)) + '</b></div>'
+      : '<div class="empty">Впишите цель и сколько уже накоплено на листе «Настройки» в таблице — здесь появится прогресс.</div>') + '</div>';
+
+  // Subscriptions
+  const subUzs = d.subs.reduce((a, s) => a + (s.currency === 'USD' ? s.sum * (d.rate || 0) : s.sum), 0);
+  h += '<div class="card s6"><h2>🔄 Подписки <small>' + (subUzs ? '≈ ' + short(subUzs * 12) + ' сум в год' : '') + '</small></h2>' +
+    (d.subs.length ? d.subs.map(s => '<div class="list-row"><span>' + esc(s.place) + (s.count > 1 ? ' <span class="muted">×' + s.count + '</span>' : '') + '</span><b>' + money(s.sum, s.currency) + '</b></div>').join('') : '<div class="empty">В этом месяце подписок пока не было</div>') + '</div>';
+
+  // Top + SMS
+  h += '<div class="card s6"><h2>🏆 Самые крупные траты</h2>' +
+    (d.top.length ? d.top.map(t => '<div class="list-row"><span>' + esc(t.place) + ' <span class="muted">' + esc(t.date) + '</span></span><b>' + fmt(t.sum) + '</b></div>').join('') : '<div class="empty">Пока нет</div>') +
+    '<div class="list-row" style="margin-top:6px"><span class="muted">📩 SMS Humo: ' + d.sms.count + ' шт.</span><b class="muted">' + fmt(d.sms.total) + ' сум</b></div></div>';
+
+  // Recent ops
+  h += '<div class="card s12"><h2>Последние операции</h2><div class="ops">';
+  let lastDay = '';
+  d.recent.forEach(o => {
+    const dt = new Date(o.date);
+    const dayLbl = isNaN(dt) ? '' : dt.getDate() + ' ' + MGEN[dt.getMonth()];
+    if (dayLbl !== lastDay) { h += '<div class="day">' + dayLbl + '</div>'; lastDay = dayLbl; }
+    const cls = o.type === 'Приход' ? 'pos' : o.type === 'Расход' ? '' : 'muted';
+    h += '<div class="op"><div class="ic">' + icon(o.category, o.type) + '</div><div style="min-width:0"><div class="t1">' + esc(o.place) + '</div><div class="t2">' + esc(o.category) + ' · ' + esc(o.card) + '</div></div>' +
+      '<div class="a ' + cls + '">' + (o.type === 'Отказ' ? 'отказ' : (o.amount > 0 ? '+' : '') + money(o.amount, o.currency)) + '<small>' + (isNaN(dt) ? '' : dt.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})) + (o.type === 'Перевод' ? ' · свой перевод' : '') + '</small></div></div>';
+  });
+  if (!d.recent.length) h += '<div class="empty">Операций пока нет</div>';
+  h += '</div></div>';
+
+  h += '</div></div><button class="fab" id="fab" aria-label="Добавить расход">+</button>';
+  app.innerHTML = h;
+  $('#bRef').onclick = () => load(true);
+  $('#bSet').onclick = () => renderSetup();
+  $('#fab').onclick = () => openCash(d);
+}
+
+/* ---------- Cash sheet ---------- */
+function openCash(d){
+  const sheet = $('#sheet'), bg = $('#sheetBg');
+  let cur = 'UZS', cat = '';
+  const cats = (d.categories || []).filter(c => !/перевод|пополнение|отказ/i.test(c));
+  sheet.innerHTML = '<div class="grab"></div><h3>Расход наличными</h3>' +
+    '<input class="amount" id="cAmt" inputmode="decimal" placeholder="0" autocomplete="off">' +
+    '<div class="seg" id="cCur"><button data-c="UZS" class="on">Сумы</button><button data-c="USD">Доллары</button></div>' +
+    '<div class="chips" id="cCats">' + cats.map(c => '<button class="chip" data-c="' + esc(c) + '">' + icon(c) + ' ' + esc(c) + '</button>').join('') + '</div>' +
+    '<input class="field" id="cNote" placeholder="Комментарий (например: базар, кафе)" autocomplete="off">' +
+    '<button class="btn" id="cSave">Сохранить</button><button class="btn ghost" id="cCancel">Отмена</button>';
+  sheet.classList.add('open'); bg.classList.add('open');
+  setTimeout(() => $('#cAmt').focus(), 300);
+  const close = () => { sheet.classList.remove('open'); bg.classList.remove('open'); };
+  bg.onclick = close; $('#cCancel').onclick = close;
+  $('#cAmt').oninput = e => { const raw = e.target.value.replace(/[^\d.,]/g, ''); const [a, b] = raw.split(/[.,]/); e.target.value = (a || '').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (b !== undefined ? ',' + b.slice(0, 2) : ''); };
+  $('#cCur').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = b.dataset.c; [...$('#cCur').children].forEach(x => x.classList.toggle('on', x === b)); };
+  $('#cCats').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cat = b.dataset.c; [...$('#cCats').children].forEach(x => x.classList.toggle('on', x === b)); };
+  $('#cSave').onclick = async () => {
+    const amount = $('#cAmt').value.replace(/\s/g, '').replace(',', '.');
+    if (!(parseFloat(amount) > 0)) { toast('Введите сумму'); return; }
+    if (!cat) { toast('Выберите категорию'); return; }
+    $('#cSave').disabled = true; $('#cSave').textContent = 'Сохраняю…';
+    try {
+      const r = await apiPost({ action: 'cash', amount: amount, category: cat, note: $('#cNote').value, currency: cur });
+      if (!r.ok) throw new Error(r.error || 'Ошибка');
+      close(); toast('Записано ✓'); load(true);
+    } catch(e){ toast('Не удалось: ' + e.message, 4000); $('#cSave').disabled = false; $('#cSave').textContent = 'Сохранить'; }
+  };
+}
+
+/* ---------- Load ---------- */
+async function load(manual){
+  if (!cfg()) return renderSetup();
+  const cached = LS.get('data', null);
+  if (cached && !document.querySelector('.wrap')) render(cached);
+  if (!cached) app.innerHTML = '<div class="wrap"><div class="grid"><div class="card s12"><div class="skel" style="width:40%"></div><div class="skel" style="height:48px;margin-top:14px"></div></div></div></div>';
+  const rb = $('#bRef'); if (rb) rb.classList.add('spin');
+  try {
+    const d = await api({ action: 'data' });
+    if (!d.ok) throw new Error(d.error || 'Ошибка');
+    LS.set('data', d); render(d);
+    if (manual) toast('Обновлено ✓', 1500);
+  } catch(e){
+    const rb2 = $('#bRef'); if (rb2) rb2.classList.remove('spin');
+    if (/ключ/i.test(e.message)) return renderSetup(e.message);
+    if (!cached) return renderSetup('Не удалось загрузить: ' + e.message);
+    toast(navigator.onLine ? 'Не удалось обновить, показаны сохранённые данные' : 'Нет интернета — показаны сохранённые данные', 3500);
+  }
+}
+
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && cfg() && document.querySelector('.wrap')) load(); });
+askPin(() => load());
+})();
+</script>
+</body>
+</html>
