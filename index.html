@@ -110,8 +110,6 @@ header .sub{color:var(--muted);font-size:13px;margin-top:2px}
 .ptot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .ptot div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px}
 .ptot i{display:block;font-style:normal;font-size:11px;color:var(--muted)}.ptot b{font-size:15px}
-.grid>.hero{order:-2}#purch{order:-1}
-@media (min-width:900px){.grid>.hero,#purch{order:0}}
 .addbtn{border:1px dashed var(--line);background:none;color:var(--muted);border-radius:12px;padding:10px;width:100%;margin-top:10px;cursor:pointer}
 .op{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff0d}
 .op:last-child{border-bottom:none}
@@ -379,9 +377,17 @@ function render(d){
        '<div class="kpi"><div class="k">Курс $</div><div class="v">' + (d.rate ? fmt(d.rate) : '—') + '</div></div>' +
        '</div></div>';
 
-  // Planned purchases (наверху, сразу после итогов)
-  // Planned purchases
-  h += purchasesHtml(d);
+  // Categories
+  h += '<div class="card s12"><h2>Куда ушли деньги <small>' + MONTHS[m-1] + '</small></h2>';
+  if (d.cats.length) {
+    h += '<div class="donut-wrap"><div class="donut">' + donut(d.cats, totalCats) + '<div class="c"><div><b>' + short(totalCats) + '</b><i>сум</i></div></div></div><div class="legend">' +
+      d.cats.slice(0, 8).map((c, i) => {
+        const delta = c.sum - c.prev;
+        return '<div class="li"><span class="dot" style="background:' + PALETTE[i % PALETTE.length] + '"></span><span>' + icon(c.name) + ' ' + esc(c.name) + '</span><span class="s">' + fmt(c.sum) + '</span>' +
+          '<span class="d">' + Math.round(c.sum / totalCats * 100) + '% · ' + (c.prev ? (delta > 0 ? '<span class="neg">▲ ' + fmt(delta) + '</span>' : '<span class="pos">▼ ' + fmt(-delta) + '</span>') + ' к прошлому' : 'новое') + '</span></div>';
+      }).join('') + '</div></div>';
+  } else h += '<div class="empty">Пока нет расходов в этом месяце</div>';
+  h += '</div>';
 
   // Cards: остаток из последней SMS
   if ((d.cards || []).length) {
@@ -397,17 +403,9 @@ function render(d){
       '</div></div>';
   }
 
-  // Categories
-  h += '<div class="card s7"><h2>Куда ушли деньги <small>' + MONTHS[m-1] + '</small></h2>';
-  if (d.cats.length) {
-    h += '<div class="donut-wrap"><div class="donut">' + donut(d.cats, totalCats) + '<div class="c"><div><b>' + short(totalCats) + '</b><i>сум</i></div></div></div><div class="legend">' +
-      d.cats.slice(0, 8).map((c, i) => {
-        const delta = c.sum - c.prev;
-        return '<div class="li"><span class="dot" style="background:' + PALETTE[i % PALETTE.length] + '"></span><span>' + icon(c.name) + ' ' + esc(c.name) + '</span><span class="s">' + fmt(c.sum) + '</span>' +
-          '<span class="d">' + Math.round(c.sum / totalCats * 100) + '% · ' + (c.prev ? (delta > 0 ? '<span class="neg">▲ ' + fmt(delta) + '</span>' : '<span class="pos">▼ ' + fmt(-delta) + '</span>') + ' к прошлому' : 'новое') + '</span></div>';
-      }).join('') + '</div></div>';
-  } else h += '<div class="empty">Пока нет расходов в этом месяце</div>';
-  h += '</div>';
+  // Planned purchases (наверху, сразу после итогов)
+  // Planned purchases
+  h += purchasesHtml(d);
 
   // History bars
   const maxH = Math.max(1, ...(d.history || []).map(x => x.spent));
