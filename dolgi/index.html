@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Долги">
+<meta name="theme-color" content="#00a86b">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>Долги агентов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eaf5ef);--mute:light-dark(#5a615d,#9db3a7);--em:#00a86b;--em2:light-dark(#e6f7ef,#0b2a1d);--pink:light-dark(#ffd6e0,#3a1c25);--line:light-dark(#e3e7e5,#1d3a2c);--card:light-dark(#fff,#08201a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:0}
+.top{background:var(--em);color:#fff}
+.top .sub{color:#e5fff3}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:18px}
+.kpi b{display:block;font-size:clamp(24px,3.4vw,36px);font-weight:800;white-space:nowrap}
+.kpi span{font-size:14px;opacity:.9}
+.drop{border:2px dashed var(--em);background:var(--em2);border-radius:14px;padding:22px;text-align:center;cursor:pointer}
+.drop.over{background:var(--pink)}
+.drop input{display:none}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:18px}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+input[type=text],input[type=date],input[type=search],input[type=number],textarea,select{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:120px;resize:vertical}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+button,.btn{font:600 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn.tg{background:#229ed9;border-color:#229ed9;color:#fff}
+button.pri{background:var(--ink);color:var(--bg)}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:10px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:22px 0 12px}
+.bar>div{flex:1 1 200px}
+.list{display:grid;gap:12px}
+.ag{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px}
+.ag.done{opacity:.55;background:var(--em2)}
+.ag h3{margin:0;font-size:18px}
+.ph{color:var(--mute);font-size:14px}
+.sum{font-size:22px;font-weight:800;text-align:right;white-space:nowrap}
+.brk{font-size:13px;color:var(--mute);text-align:right}
+.meter{grid-column:1/-1;height:6px;background:var(--em2);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--em)}
+.msg{grid-column:1/-1;white-space:pre-wrap;background:var(--em2);border-radius:10px;padding:12px;font-size:15px}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);margin:0 0 0 auto;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--em)}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.note{background:var(--pink);border-radius:10px;padding:10px 14px;font-size:14px;margin-top:12px}
+@media(max-width:600px){.ag{grid-template-columns:1fr}.sum,.brk{text-align:left}.chk{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="band">
+  <h1 id="title">Задолженности агентов</h1>
+  <p class="sub">Загрузи дневную таблицу Excel и получи готовые сообщения каждому агенту на русском и узбекском</p>
+  <div class="kpis">
+    <div class="kpi"><b id="kTotal">—</b><span>общий долг, сум</span></div>
+    <div class="kpi"><b id="kCount">—</b><span>агентов с долгом</span></div>
+    <div class="kpi"><b id="kSent">—</b><span>отправлено сегодня</span></div>
+  </div>
+</div></header>
+
+<main class="band">
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Загрузить Excel">
+    <input type="file" id="file" accept=".xlsx,.xls,.csv">
+    <b>Перетащи сюда Excel-файл</b> или нажми, чтобы выбрать<br>
+    <span class="hint">Колонки: A — агент, B — телефон, C, D, E — суммы, F — итого. Файл никуда не отправляется, читается только в этом окне.</span>
+  </div>
+  <p class="hint" id="fileInfo"></p>
+
+  <div class="panel">
+    <div><label for="date">Дата отчёта</label><input type="date" id="date"></div>
+    <div><label for="deadline">Срок оплаты</label><input type="text" id="deadline" value="15:00"></div>
+    <div><label for="lang">Язык сообщения</label>
+      <select id="lang"><option value="both">Узбекский + русский</option><option value="uz">Только узбекский</option><option value="ru">Только русский</option></select></div>
+    <div><label for="day">День отправки</label>
+      <select id="day"><option value="auto">Авто (по сегодняшнему дню)</option><option value="normal">Обычный день</option><option value="fri">Пятница — банки 2 дня не работают</option><option value="hol">Перед праздником — завтра банки не работают</option></select>
+      <p class="hint" id="dayInfo"></p></div>
+    <div><label for="brk">Показывать разбивку C / D / E</label>
+      <select id="brk"><option value="no">Нет, только итог</option><option value="yes">Да</option></select></div>
+  </div>
+
+  <details>
+    <summary>Тексты сообщений и названия колонок</summary>
+    <div class="tpl">
+      <div><label for="tUz">Шаблон на узбекском</label><textarea id="tUz"></textarea></div>
+      <div><label for="tRu">Шаблон на русском</label><textarea id="tRu"></textarea></div>
+    </div>
+    <p class="hint">Подстановки: {имя} {сумма} {дата} {срок} {разбивка}</p>
+    <div class="tpl">
+      <div><label for="nUz">Пятничная приписка на узбекском</label><textarea id="nUz"></textarea></div>
+      <div><label for="nRu">Пятничная приписка на русском</label><textarea id="nRu"></textarea></div>
+    </div>
+    <div class="tpl">
+      <div><label for="hUz">Праздничная приписка на узбекском</label><textarea id="hUz"></textarea></div>
+      <div><label for="hRu">Праздничная приписка на русском</label><textarea id="hRu"></textarea></div>
+    </div>
+    <p class="hint">Приписка вставляется перед строкой «Спасибо»: пятничная — в пятницу, праздничная — когда выбран вариант «Перед праздником».</p>
+    <div class="panel">
+      <div><label for="cC">Колонка C</label><input type="text" id="cC" value="Остаток долга"></div>
+      <div><label for="cD">Колонка D</label><input type="text" id="cD" value="Новые продажи"></div>
+      <div><label for="cE">Колонка E</label><input type="text" id="cE" value="Оплачено"></div>
+    </div>
+    <p class="hint"><button type="button" id="reset">Вернуть стандартные тексты</button></p>
+  </details>
+
+  <div class="bar">
+    <div><label for="q">Поиск агента</label><input type="search" id="q" placeholder="Имя или телефон"></div>
+    <div><label for="min">Не писать, если долг меньше (сум)</label><input type="number" id="min" value="0" min="0" step="100000"></div>
+    <button type="button" class="pri" id="copySum">Копировать сводку для руководства</button>
+    <button type="button" id="demo">Показать пример</button>
+  </div>
+  <div class="list" id="list"><div class="empty">Пока пусто. Загрузи таблицу, и здесь появятся агенты с готовыми сообщениями.</div></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF_UZ="Assalomu alaykum, {имя}!\n{дата} holatiga ko'ra qarzdorligingiz {сумма} so'mni tashkil etadi.{разбивка}\nIltimos, to'lovni bugun soat {срок} gacha amalga oshiring.\nRahmat! ENJOY-Fly, Buxoro filiali";
+const DEF_RU="Здравствуйте, {имя}!\nПо состоянию на {дата} ваша задолженность составляет {сумма} сум.{разбивка}\nПросьба оплатить сегодня до {срок}.\nСпасибо! ENJOY-Fly, Бухарский филиал";
+const DEF_NUZ="⚠️ E'tibor bering: ertaga va indinga (shanba va yakshanba) banklar dam oladi. Shu sababli to'lovni aynan bugun soat {срок} gacha amalga oshirishingizni so'raymiz, aks holda u faqat dushanba kuni tushadi.";
+const DEF_NRU="⚠️ Обратите внимание: завтра и послезавтра (суббота и воскресенье) банки не работают. Поэтому просим закрыть задолженность именно сегодня до {срок}, иначе платёж поступит только в понедельник.";
+const DEF_HUZ="⚠️ E'tibor bering: ertaga bayram munosabati bilan banklar ishlamaydi. Shu sababli to'lovni aynan bugun soat {срок} gacha amalga oshirishingizni so'raymiz, aks holda u faqat bayramdan keyin tushadi.";
+const DEF_HRU="⚠️ Обратите внимание: завтра в связи с праздником банки не работают. Поэтому просим закрыть задолженность именно сегодня до {срок}, иначе платёж поступит только после праздника.";
+let rows=[], fileName="";
+// Ключи с приставкой «dolgi:», чтобы не путаться с настройками приложения «Мои расходы» на том же сайте
+const P="dolgi:";
+const store={get(k,d){try{const v=localStorage.getItem(P+k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(P+k,v)}catch(e){}}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("ru-RU").replace(/ /g," ");
+const title=s=>String(s).toLowerCase().replace(/(^|[\s\-'])\S/g,m=>m.toUpperCase());
+const num=v=>{if(typeof v==="number")return v;if(v==null||v==="")return 0;const n=parseFloat(String(v).replace(/\s/g,"").replace(",","."));return isNaN(n)?0:n};
+function phones(raw){
+  return String(raw??"").split(/\(|\)|,|;|\/|\s{2,}/).map(p=>p.replace(/\D/g,"")).filter(p=>p.length>=9).map(p=>p.length===9?"998"+p:p);
+}
+function today(){const d=new Date();return d.toISOString().slice(0,10)}
+function dateTxt(){const v=$("date").value||today();const [y,m,d]=v.split("-");return `${d}.${m}.${y}`}
+
+$("date").value=today();
+$("tUz").value=store.get("tUz",DEF_UZ);$("tRu").value=store.get("tRu",DEF_RU);
+["cC","cD","cE","deadline"].forEach(id=>{$(id).value=store.get(id,$(id).value)});
+$("lang").value=store.get("lang","both");$("brk").value=store.get("brk","no");
+$("day").value=store.get("day","auto");$("nUz").value=store.get("nUz",DEF_NUZ);$("nRu").value=store.get("nRu",DEF_NRU);
+$("hUz").value=store.get("hUz",DEF_HUZ);$("hRu").value=store.get("hRu",DEF_HRU);
+function mode(){const v=$("day").value;if(v==="hol")return "hol";if(v==="fri"||(v==="auto"&&new Date().getDay()===5))return "fri";return "normal"}
+function dayInfo(){const m=mode();$("dayInfo").textContent=m==="fri"?"Сейчас: пятничный текст — с предупреждением о выходных банков":m==="hol"?"Сейчас: праздничный текст — завтра банки не работают":"Сейчас: обычный текст"}
+dayInfo();
+function addNote(text,lang){const m=mode();if(m==="normal")return text;const note=$((m==="fri"?"n":"h")+(lang==="uz"?"Uz":"Ru")).value;if(!note.trim())return text;const L=text.split("\n");const i=L.length>1?L.length-1:L.length;L.splice(i,0,note);return L.join("\n")}
+
+function parse(aoa){
+  const out=[];
+  for(const r of aoa){
+    if(!r||typeof r[0]!=="string"||!r[0].trim())continue;
+    const c=num(r[2]),d=num(r[3]),e=num(r[4]);
+    let f=typeof r[5]==="number"?r[5]:c+d-e;
+    if(!c&&!d&&!e&&!f)continue;
+    out.push({name:r[0].trim(),rawPhone:String(r[1]??""),phones:phones(r[1]),c,d,e,f});
+  }
+  return out.sort((a,b)=>b.f-a.f);
+}
+function load(file){
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    try{
+      const wb=XLSX.read(new Uint8Array(ev.target.result),{type:"array"});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      rows=parse(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null}));
+      fileName=file.name;
+      $("fileInfo").textContent=`Файл «${file.name}»: найдено агентов — ${rows.length}`;
+      render();
+    }catch(err){$("fileInfo").textContent="Не получилось прочитать файл: "+err.message}
+  };
+  rd.readAsArrayBuffer(file);
+}
+function breakdown(a,lang){
+  if($("brk").value!=="yes")return "";
+  const L=[$("cC").value,$("cD").value,$("cE").value];
+  const parts=[[L[0],a.c],[L[1],a.d],[L[2],a.e]].filter(p=>p[1]).map(p=>`${p[0]}: ${fmt(p[1])}`);
+  return parts.length?"\n("+parts.join("; ")+")":"";
+}
+function message(a){
+  const fill=(t,lang)=>t.replaceAll("{имя}",title(a.name)).replaceAll("{сумма}",fmt(a.f)).replaceAll("{дата}",dateTxt()).replaceAll("{срок}",$("deadline").value).replaceAll("{разбивка}",breakdown(a,lang));
+  const l=$("lang").value;
+  const uz=()=>fill(addNote($("tUz").value,"uz"),"uz"),ru=()=>fill(addNote($("tRu").value,"ru"),"ru");
+  if(l==="uz")return uz();
+  if(l==="ru")return ru();
+  return uz()+"\n\n"+ru();
+}
+const sentKey=a=>"sent|"+($("date").value||today())+"|"+a.name;
+function visible(){
+  const q=$("q").value.trim().toLowerCase(),min=num($("min").value);
+  return rows.filter(a=>a.f>0&&a.f>=min&&(!q||a.name.toLowerCase().includes(q)||a.rawPhone.includes(q)));
+}
+function render(){
+  const debt=rows.filter(a=>a.f>0),total=debt.reduce((s,a)=>s+a.f,0),max=Math.max(1,...debt.map(a=>a.f));
+  const vis=visible();
+  const sent=debt.filter(a=>store.get(sentKey(a),"")==="1").length;
+  $("kTotal").textContent=rows.length?fmt(total):"—";
+  $("kCount").textContent=rows.length?debt.length:"—";
+  $("kSent").textContent=rows.length?`${sent} из ${debt.length}`:"—";
+  if(!rows.length)return;
+  if(!vis.length){$("list").innerHTML='<div class="empty">Никого не найдено по этим условиям.</div>';return}
+  $("list").innerHTML=vis.map((a,i)=>{
+    const done=store.get(sentKey(a),"")==="1",p=a.phones[0];
+    const tg=p?`<a class="btn tg" href="https://t.me/+${esc(p)}">Открыть чат в Telegram</a>`:"";
+    const brk=[a.c&&`C ${fmt(a.c)}`,a.d&&`D ${fmt(a.d)}`,a.e&&`E ${fmt(a.e)}`].filter(Boolean).join(" · ");
+    return `<article class="ag${done?" done":""}" data-i="${rows.indexOf(a)}">
+      <div><h3>${esc(title(a.name))}</h3><div class="ph">${a.phones.map(x=>"+"+esc(x)).join(", ")||"телефон не указан"}</div></div>
+      <div><div class="sum">${fmt(a.f)} сум</div><div class="brk">${esc(brk)}</div></div>
+      <div class="meter"><i style="width:${(a.f/max*100).toFixed(1)}%"></i></div>
+      <div class="msg">${esc(message(a))}</div>
+      <div class="acts"><button type="button" data-act="copy">Копировать сообщение</button>${tg}
+        <label class="chk"><input type="checkbox" data-act="sent"${done?" checked":""}> Отправлено</label></div>
+    </article>`}).join("");
+}
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),1800)}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);toast("Скопировано")}
+  catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Скопировано")}catch(_){toast("Не удалось скопировать")}ta.remove()}
+}
+function summary(){
+  const debt=rows.filter(a=>a.f>0),total=debt.reduce((s,a)=>s+a.f,0);
+  const top=debt.slice(0,5).map((a,i)=>`${i+1}. ${title(a.name)} — ${fmt(a.f)} сум`).join("\n");
+  return `Задолженности агентов, ENJOY-Fly, Бухарский филиал, ${dateTxt()}\nВсего: ${fmt(total)} сум, агентов: ${debt.length}\n\nКрупнейшие долги:\n${top}`;
+}
+
+$("list").addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-act=copy]");if(!b)return;
+  const a=rows[+b.closest(".ag").dataset.i];copy(message(a));
+});
+$("list").addEventListener("change",ev=>{
+  const c=ev.target.closest("[data-act=sent]");if(!c)return;
+  const a=rows[+c.closest(".ag").dataset.i];store.set(sentKey(a),c.checked?"1":"0");render();
+});
+$("copySum").addEventListener("click",()=>{if(!rows.length){toast("Сначала загрузи таблицу");return}copy(summary())});
+$("file").addEventListener("change",e=>{if(e.target.files[0])load(e.target.files[0])});
+const drop=$("drop");
+drop.addEventListener("click",()=>$("file").click());
+drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}});
+drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over")});
+drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");if(e.dataTransfer.files[0])load(e.dataTransfer.files[0])});
+["tUz","tRu","cC","cD","cE","deadline","lang","brk","day","nUz","nRu","hUz","hRu"].forEach(id=>$(id).addEventListener("input",()=>{store.set(id,$(id).value);dayInfo();render()}));
+["q","min","date"].forEach(id=>$(id).addEventListener("input",render));
+$("reset").addEventListener("click",()=>{$("tUz").value=DEF_UZ;$("tRu").value=DEF_RU;$("nUz").value=DEF_NUZ;$("nRu").value=DEF_NRU;$("hUz").value=DEF_HUZ;$("hRu").value=DEF_HRU;["tUz","tRu","nUz","nRu","hUz","hRu"].forEach(id=>store.set(id,$(id).value));render()});
+$("demo").addEventListener("click",()=>{
+  rows=parse([["PRIMER AGENT ODIN","901234567",12500000,2300000,0,14800000],["TEST TRAVEL","33 1112233 (935556677)",4200000,0,1000000,3200000],["NAMUNA NAMUNOV","+998 99 000 00 00",850000,0,0,850000]]);
+  $("fileInfo").textContent="Это вымышленный пример. Загрузи свой файл, чтобы увидеть настоящих агентов.";render();
+});
+}
+</script>
+</body>
+</html>
