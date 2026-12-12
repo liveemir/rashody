@@ -88,7 +88,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
     <div><label for="lang">Язык сообщения</label>
       <select id="lang"><option value="both">Узбекский + русский</option><option value="uz">Только узбекский</option><option value="ru">Только русский</option></select></div>
     <div><label for="day">День отправки</label>
-      <select id="day"><option value="auto">Авто (по сегодняшнему дню)</option><option value="normal">Обычный день</option><option value="fri">Пятница — банки 2 дня не работают</option><option value="hol">Перед праздником — завтра банки не работают</option></select>
+      <select id="day"><option value="auto">Авто (по сегодняшнему дню)</option><option value="normal">Обычный день</option><option value="fri">Пятница — банки 2 дня не работают</option><option value="sat">Суббота — банк сегодня работает, завтра выходной</option><option value="hol">Перед праздником — завтра банки не работают</option></select>
       <p class="hint" id="dayInfo"></p></div>
     <div><label for="brk">Показывать разбивку C / D / E</label>
       <select id="brk"><option value="no">Нет, только итог</option><option value="yes">Да</option></select></div>
@@ -109,7 +109,11 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
       <div><label for="hUz">Праздничная приписка на узбекском</label><textarea id="hUz"></textarea></div>
       <div><label for="hRu">Праздничная приписка на русском</label><textarea id="hRu"></textarea></div>
     </div>
-    <p class="hint">Приписка вставляется перед строкой «Спасибо»: пятничная — в пятницу, праздничная — когда выбран вариант «Перед праздником».</p>
+    <div class="tpl">
+      <div><label for="sUz">Субботняя приписка на узбекском</label><textarea id="sUz"></textarea></div>
+      <div><label for="sRu">Субботняя приписка на русском</label><textarea id="sRu"></textarea></div>
+    </div>
+    <p class="hint">Приписка вставляется перед строкой «Спасибо»: пятничная — в пятницу, праздничная и субботняя — когда выбран соответствующий вариант. Эти два варианта действуют только в тот день, когда их выбрали, а на следующий день сами возвращаются в «Авто».</p>
     <div class="panel">
       <div><label for="cC">Колонка C</label><input type="text" id="cC" value="Остаток долга"></div>
       <div><label for="cD">Колонка D</label><input type="text" id="cD" value="Новые продажи"></div>
@@ -137,6 +141,8 @@ const DEF_RU="Здравствуйте, {имя}!\nПо состоянию на 
 const DEF_NUZ="⚠️ E'tibor bering: ertaga va indinga (shanba va yakshanba) banklar dam oladi. Shu sababli to'lovni aynan bugun soat {срок} gacha amalga oshirishingizni so'raymiz, aks holda u faqat dushanba kuni tushadi.";
 const DEF_NRU="⚠️ Обратите внимание: завтра и послезавтра (суббота и воскресенье) банки не работают. Поэтому просим закрыть задолженность именно сегодня до {срок}, иначе платёж поступит только в понедельник.";
 const DEF_HUZ="⚠️ E'tibor bering: ertaga bayram munosabati bilan banklar ishlamaydi. Shu sababli to'lovni aynan bugun soat {срок} gacha amalga oshirishingizni so'raymiz, aks holda u faqat bayramdan keyin tushadi.";
+const DEF_SUZ="⚠️ E'tibor bering: bugun shanba bo'lsa ham banklar ishlamoqda, ertaga (yakshanba) esa dam olish kuni. Shu sababli to'lovni aynan bugun soat {срок} gacha amalga oshirishingizni so'raymiz, aks holda u faqat dushanba kuni tushadi.";
+const DEF_SRU="⚠️ Обратите внимание: сегодня, в субботу, банки работают, а завтра (воскресенье) — выходной. Поэтому просим закрыть задолженность именно сегодня до {срок}, иначе платёж поступит только в понедельник.";
 const DEF_HRU="⚠️ Обратите внимание: завтра в связи с праздником банки не работают. Поэтому просим закрыть задолженность именно сегодня до {срок}, иначе платёж поступит только после праздника.";
 let rows=[], fileName="";
 // Ключи с приставкой «dolgi:», чтобы не путаться с настройками приложения «Мои расходы» на том же сайте
@@ -158,10 +164,12 @@ $("tUz").value=store.get("tUz",DEF_UZ);$("tRu").value=store.get("tRu",DEF_RU);
 $("lang").value=store.get("lang","both");$("brk").value=store.get("brk","no");
 $("day").value=store.get("day","auto");$("nUz").value=store.get("nUz",DEF_NUZ);$("nRu").value=store.get("nRu",DEF_NRU);
 $("hUz").value=store.get("hUz",DEF_HUZ);$("hRu").value=store.get("hRu",DEF_HRU);
-function mode(){const v=$("day").value;if(v==="hol")return "hol";if(v==="fri"||(v==="auto"&&new Date().getDay()===5))return "fri";return "normal"}
-function dayInfo(){const m=mode();$("dayInfo").textContent=m==="fri"?"Сейчас: пятничный текст — с предупреждением о выходных банков":m==="hol"?"Сейчас: праздничный текст — завтра банки не работают":"Сейчас: обычный текст"}
+$("sUz").value=store.get("sUz",DEF_SUZ);$("sRu").value=store.get("sRu",DEF_SRU);
+if(($("day").value==="sat"||$("day").value==="hol")&&store.get("dayDate","")!==today())$("day").value="auto";
+function mode(){const v=$("day").value;if(v==="hol")return "hol";if(v==="sat")return "sat";if(v==="fri"||(v==="auto"&&new Date().getDay()===5))return "fri";return "normal"}
+function dayInfo(){const m=mode();$("dayInfo").textContent=m==="fri"?"Сейчас: пятничный текст — с предупреждением о выходных банков":m==="hol"?"Сейчас: праздничный текст — завтра банки не работают":m==="sat"?"Сейчас: субботний текст — банк работает сегодня, завтра выходной (только на сегодня)":"Сейчас: обычный текст"}
 dayInfo();
-function addNote(text,lang){const m=mode();if(m==="normal")return text;const note=$((m==="fri"?"n":"h")+(lang==="uz"?"Uz":"Ru")).value;if(!note.trim())return text;const L=text.split("\n");const i=L.length>1?L.length-1:L.length;L.splice(i,0,note);return L.join("\n")}
+function addNote(text,lang){const m=mode();if(m==="normal")return text;const note=$((m==="fri"?"n":m==="sat"?"s":"h")+(lang==="uz"?"Uz":"Ru")).value;if(!note.trim())return text;const L=text.split("\n");const i=L.length>1?L.length-1:L.length;L.splice(i,0,note);return L.join("\n")}
 
 function parse(aoa){
   const out=[];
@@ -256,9 +264,9 @@ drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDe
 drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over")});
 drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
 drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");if(e.dataTransfer.files[0])load(e.dataTransfer.files[0])});
-["tUz","tRu","cC","cD","cE","deadline","lang","brk","day","nUz","nRu","hUz","hRu"].forEach(id=>$(id).addEventListener("input",()=>{store.set(id,$(id).value);dayInfo();render()}));
+["tUz","tRu","cC","cD","cE","deadline","lang","brk","day","nUz","nRu","hUz","hRu","sUz","sRu"].forEach(id=>$(id).addEventListener("input",()=>{store.set(id,$(id).value);if(id==="day")store.set("dayDate",today());dayInfo();render()}));
 ["q","min","date"].forEach(id=>$(id).addEventListener("input",render));
-$("reset").addEventListener("click",()=>{$("tUz").value=DEF_UZ;$("tRu").value=DEF_RU;$("nUz").value=DEF_NUZ;$("nRu").value=DEF_NRU;$("hUz").value=DEF_HUZ;$("hRu").value=DEF_HRU;["tUz","tRu","nUz","nRu","hUz","hRu"].forEach(id=>store.set(id,$(id).value));render()});
+$("reset").addEventListener("click",()=>{$("tUz").value=DEF_UZ;$("tRu").value=DEF_RU;$("nUz").value=DEF_NUZ;$("nRu").value=DEF_NRU;$("hUz").value=DEF_HUZ;$("hRu").value=DEF_HRU;$("sUz").value=DEF_SUZ;$("sRu").value=DEF_SRU;["tUz","tRu","nUz","nRu","hUz","hRu","sUz","sRu"].forEach(id=>store.set(id,$(id).value));render()});
 $("demo").addEventListener("click",()=>{
   rows=parse([["PRIMER AGENT ODIN","901234567",12500000,2300000,0,14800000],["TEST TRAVEL","33 1112233 (935556677)",4200000,0,1000000,3200000],["NAMUNA NAMUNOV","+998 99 000 00 00",850000,0,0,850000]]);
   $("fileInfo").textContent="Это вымышленный пример. Загрузи свой файл, чтобы увидеть настоящих агентов.";render();
